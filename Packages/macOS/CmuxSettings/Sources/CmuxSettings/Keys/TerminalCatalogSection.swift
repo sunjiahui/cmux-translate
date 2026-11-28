@@ -43,6 +43,75 @@ public struct TerminalCatalogSection: SettingCatalogSection {
         userDefaultsKey: "terminal.copyOnSelect"
     )
 
+    /// Enables terminal hover and selection translation.
+    public let translationEnabled = DefaultsKey<Bool>(
+        id: "terminal.translation.enabled",
+        defaultValue: false,
+        userDefaultsKey: "terminal.translation.enabled"
+    )
+
+    /// Enables automatic translation after the pointer rests on a word.
+    public let translationHoverEnabled = DefaultsKey<Bool>(
+        id: "terminal.translation.hoverEnabled",
+        defaultValue: false,
+        userDefaultsKey: "terminal.translation.hoverEnabled"
+    )
+
+    /// Enables translating native terminal selections from the context menu.
+    public let translationSelectionEnabled = DefaultsKey<Bool>(
+        id: "terminal.translation.selectionEnabled",
+        defaultValue: true,
+        userDefaultsKey: "terminal.translation.selectionEnabled"
+    )
+
+    /// Delay before a stationary hovered word is translated.
+    public let translationHoverDelayMilliseconds = DefaultsKey<Int>(
+        id: "terminal.translation.hoverDelayMilliseconds",
+        defaultValue: 500,
+        userDefaultsKey: "terminal.translation.hoverDelayMilliseconds"
+    )
+
+    /// Configured source language identifier, or `auto` for detection.
+    public let translationSourceLanguage = DefaultsKey<String>(
+        id: "terminal.translation.sourceLanguage",
+        defaultValue: "auto",
+        userDefaultsKey: "terminal.translation.sourceLanguage"
+    )
+
+    /// Configured target language identifier.
+    public let translationTargetLanguage = DefaultsKey<String>(
+        id: "terminal.translation.targetLanguage",
+        defaultValue: "zh-Hans",
+        userDefaultsKey: "terminal.translation.targetLanguage"
+    )
+
+    /// Selected translation backend identifier.
+    public let translationEngine = DefaultsKey<String>(
+        id: "terminal.translation.engine",
+        defaultValue: "system",
+        userDefaultsKey: "terminal.translation.engine"
+    )
+
+    /// Base URL of an OpenAI-compatible API.
+    public let translationOpenAIBaseURL = DefaultsKey<String>(
+        id: "terminal.translation.openAICompatible.baseURL",
+        defaultValue: "https://api.openai.com/v1",
+        userDefaultsKey: "terminal.translation.openAICompatible.baseURL"
+    )
+
+    /// Model used by the OpenAI-compatible translation backend.
+    public let translationOpenAIModel = DefaultsKey<String>(
+        id: "terminal.translation.openAICompatible.model",
+        defaultValue: "",
+        userDefaultsKey: "terminal.translation.openAICompatible.model"
+    )
+
+    /// Secret bearer token for the OpenAI-compatible translation backend.
+    public let translationOpenAIAPIKey = SecretFileKey(
+        id: "terminal.translation.openAICompatible.apiKey",
+        fileName: "terminal-translation-openai-api-key"
+    )
+
     /// Whether copy-on-select briefly shows "Copied to clipboard". Applies
     /// whether cmux's ``copyOnSelect`` or Ghostty's `copy-on-select` is on.
     public let showCopyConfirmation = DefaultsKey<Bool>(

@@ -1017,6 +1017,72 @@
           "descriptionKey": "schemaDescriptions.terminal.copyOnSelect",
           "description": "When true, copy selected terminal text to the system clipboard when the selection is committed. When false, cmux does not emit a Ghostty copy-on-select override; Ghostty config and defaults control selection-clipboard behavior."
         },
+        "translation": {
+          "type": "object",
+          "additionalProperties": false,
+          "description": "Controls translation of terminal words and selected terminal text.",
+          "properties": {
+            "enabled": {
+              "type": "boolean",
+              "default": false,
+              "description": "Enable terminal translation. Translation is disabled by default so terminal text is never sent to a backend without an explicit opt-in."
+            },
+            "hoverEnabled": {
+              "type": "boolean",
+              "default": false,
+              "description": "Translate a word after the pointer remains over it for the configured hover delay."
+            },
+            "selectionEnabled": {
+              "type": "boolean",
+              "default": true,
+              "description": "Offer translation for selected terminal text."
+            },
+            "hoverDelayMilliseconds": {
+              "type": "integer",
+              "minimum": 200,
+              "maximum": 3000,
+              "default": 500,
+              "description": "Delay before a stationary hovered word is translated."
+            },
+            "sourceLanguage": {
+              "type": "string",
+              "enum": ["auto", "en", "zh-Hans", "zh-Hant", "ja", "ko", "fr", "de", "es", "pt", "it", "ru", "ar"],
+              "default": "auto",
+              "description": "BCP 47 source language identifier. Use auto to detect the language."
+            },
+            "targetLanguage": {
+              "type": "string",
+              "enum": ["en", "zh-Hans", "zh-Hant", "ja", "ko", "fr", "de", "es", "pt", "it", "ru", "ar"],
+              "default": "zh-Hans",
+              "description": "BCP 47 target language identifier."
+            },
+            "engine": {
+              "type": "string",
+              "enum": ["system", "openAICompatible"],
+              "default": "system",
+              "description": "Translation backend. The system backend requires macOS 15 or newer."
+            },
+            "openAICompatible": {
+              "type": "object",
+              "additionalProperties": false,
+              "description": "Configuration for an OpenAI-compatible chat-completions API.",
+              "properties": {
+                "baseURL": {
+                  "type": "string",
+                  "format": "uri",
+                  "pattern": "^(https://|http://(localhost|127\\.0\\.0\\.1|\\[::1\\])(:[0-9]+)?(/|$))",
+                  "default": "https://api.openai.com/v1",
+                  "description": "OpenAI-compatible API root URL."
+                },
+                "model": {
+                  "type": "string",
+                  "default": "",
+                  "description": "Model identifier used for translation."
+                }
+              }
+            }
+          }
+        },
         "showCopyConfirmation": {
           "type": "boolean",
           "default": false,

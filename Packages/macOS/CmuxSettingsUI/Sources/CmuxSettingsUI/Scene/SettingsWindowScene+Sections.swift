@@ -55,6 +55,8 @@ extension SettingsWindowRoot {
                 defaultsStore: defaultsStore,
                 jsonStore: jsonStore,
                 catalog: catalog,
+                secretStore: secretStore,
+                errorLog: runtime.errorLog,
                 hostActions: hostActions
             )
         }
