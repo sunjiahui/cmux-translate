@@ -180,7 +180,7 @@ extension GhosttyNSView {
         _ request: TerminalTranslationRequest,
         anchorRect: CGRect,
         completion: @escaping @MainActor (Result<TerminalTranslationResult, Error>) -> Void
-    ) -> (() -> Void)? {
+    ) -> TerminalTranslationCoordinator.SystemCancellation? {
         #if canImport(Translation)
         guard #available(macOS 15.0, *) else {
             completion(.failure(TerminalTranslationError.engineUnavailable))

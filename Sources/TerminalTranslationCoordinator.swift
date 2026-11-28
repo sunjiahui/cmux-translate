@@ -6,11 +6,12 @@ import Observation
 @MainActor
 @Observable
 final class TerminalTranslationCoordinator {
+    typealias SystemCancellation = @MainActor () -> Void
     typealias SystemTranslator = @MainActor (
         TerminalTranslationRequest,
         CGRect,
-        @MainActor (Result<TerminalTranslationResult, Error>) -> Void
-    ) -> (() -> Void)?
+        @escaping @MainActor (Result<TerminalTranslationResult, Error>) -> Void
+    ) -> SystemCancellation?
     typealias Delay = @MainActor (Int) async throws -> Void
 
     private(set) var sourceText = ""
@@ -27,7 +28,7 @@ final class TerminalTranslationCoordinator {
     private let onPresent: @MainActor (TerminalTranslationCoordinator, CGRect) -> Void
     private let requestPolicy = TerminalTranslationRequestPolicy()
     private var requestTask: Task<Void, Never>?
-    private var cancelSystemTranslation: (() -> Void)?
+    private var cancelSystemTranslation: SystemCancellation?
     private var requestSerial: UInt = 0
     private var cache: [CacheKey: TerminalTranslationResult] = [:]
     private var hoveredRequestKey: CacheKey?

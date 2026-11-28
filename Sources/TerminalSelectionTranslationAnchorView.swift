@@ -12,7 +12,7 @@ struct TerminalSelectionTranslationAnchorView: View {
 
     var body: some View {
         Color.clear
-            .translationTask(configuration) { @Sendable session in
+            .translationTask(configuration) { @Sendable [request, bridge] session in
                 await Self.drain(session, request: request, bridge: bridge)
             }
     }
