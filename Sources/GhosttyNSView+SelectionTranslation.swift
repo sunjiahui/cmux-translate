@@ -123,12 +123,11 @@ extension GhosttyNSView {
 
     func dismissTerminalTranslationHover() {
         terminalTranslationCoordinator?.dismiss()
-        if let popover = terminalTranslationPopover {
-            popover.animates = false
-            terminalTranslationPopoverPendingProgrammaticClose = popover
-            popover.close()
+        if terminalTranslationPopover != nil {
+            closeTerminalTranslationPopoverProgrammatically()
         }
         terminalTranslationPopover = nil
+        terminalTranslationPopoverPendingProgrammaticClose = nil
         selectionTranslationHostView?.removeFromSuperview()
         selectionTranslationHostView = nil
     }
@@ -193,7 +192,11 @@ extension GhosttyNSView {
     }
 
     private func closeTerminalTranslationPopoverProgrammatically() {
-        guard let popover = terminalTranslationPopover else { return }
+        guard let popover = terminalTranslationPopover, popover.isShown else {
+            terminalTranslationPopover = nil
+            terminalTranslationPopoverPendingProgrammaticClose = nil
+            return
+        }
         // A transient popover can defer didClose indefinitely while its anchor
         // view is detaching, so close without animation and remember the exact
         // popover that this close belongs to.
@@ -206,28 +209,21 @@ extension GhosttyNSView {
         for coordinator: TerminalTranslationCoordinator,
         anchorRect: CGRect
     ) {
-        let popover = terminalTranslationPopover ?? {
-            let created = NSPopover()
-            created.behavior = .transient
-            created.animates = true
-            created.delegate = self
-            return created
-        }()
-        terminalTranslationPopover = popover
-        if popover.isShown {
-            if terminalTranslationPopoverPendingProgrammaticClose === popover {
-                // A new request is replacing this popover; do not let the
-                // closing animation swallow the re-present.
-                popover.animates = false
-                popover.close()
-            } else {
-                popover.positioningRect = anchorRect
-                return
-            }
+        if terminalTranslationPopover != nil {
+            closeTerminalTranslationPopoverProgrammatically()
+            terminalTranslationPopover = nil
+            terminalTranslationPopoverPendingProgrammaticClose = nil
         }
+        // Always present a fresh popover. Reusing an instance that is still
+        // fading out lets AppKit deliver the old didClose after the new show.
+        let popover = NSPopover()
+        popover.behavior = .transient
+        popover.animates = true
+        popover.delegate = self
         popover.contentViewController = NSHostingController(rootView:
             TerminalTranslationPopoverView(coordinator: coordinator)
         )
+        terminalTranslationPopover = popover
         popover.show(
             relativeTo: anchorRect,
             of: self,
