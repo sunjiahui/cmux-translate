@@ -17576,55 +17576,55 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Translate Word on Hover"
+            "value": "Translate Word with ⇧⌥"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "ホバーで単語を翻訳"
+            "value": "⇧⌥ で単語を翻訳"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "悬停翻译单词"
+            "value": "按住 ⇧⌥ 翻译单词"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "懸停翻譯單字"
+            "value": "按住 ⇧⌥ 翻譯單字"
           }
         },
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "ترجمة الكلمة عند المرور"
+            "value": "ترجمة كلمة باستخدام ⇧⌥"
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Wort beim Darüberfahren übersetzen"
+            "value": "Wort mit ⇧⌥ übersetzen"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Traducir palabra al pasar el puntero"
+            "value": "Traducir palabra con ⇧⌥"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Traduire le mot au survol"
+            "value": "Traduire un mot avec ⇧⌥"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "가리키기 번역"
+            "value": "⇧⌥로 단어 번역"
           }
         }
       }
@@ -17635,55 +17635,55 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Show a translation after the pointer rests on a terminal word."
+            "value": "Translate a word while holding ⇧⌥ over it."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "ポインターがターミナルの単語上で停止した後に翻訳を表示します。"
+            "value": "⇧⌥ を押しながら単語にポインタを合わせると翻訳します。"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "鼠标指针在终端单词上停留后显示翻译。"
+            "value": "按住 ⇧⌥ 并将指针移到单词上即可翻译。"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "滑鼠指標在終端機單字上停留後顯示翻譯。"
+            "value": "按住 ⇧⌥ 並將指標移到單字上即可翻譯。"
           }
         },
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "يعرض ترجمة بعد ثبات المؤشر فوق كلمة في الطرفية."
+            "value": "ترجم كلمة بالضغط مع الاستمرار على ⇧⌥ والمرور عليها."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Zeigt eine Übersetzung an, sobald der Mauszeiger auf einem Terminalwort verweilt."
+            "value": "Übersetze ein Wort, indem du ⇧⌥ gedrückt hältst und darauf zeigst."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Muestra una traducción cuando el puntero se detiene sobre una palabra del terminal."
+            "value": "Traduce una palabra manteniendo ⇧⌥ y señalándola."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Affiche une traduction après un bref arrêt du pointeur sur un mot du terminal."
+            "value": "Traduisez un mot en maintenant ⇧⌥ et en le survolant."
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "포인터가 터미널 단어 위에 잠시 머물면 번역을 표시합니다."
+            "value": "⇧⌥를 누른 채 단어 위에 포인터를 두면 번역합니다."
           }
         }
       }
@@ -18628,6 +18628,65 @@
           "stringUnit": {
             "state": "translated",
             "value": "필수 모델 ID"
+          }
+        }
+      }
+    },
+    "settings.terminal.translation.regionHint": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hold ⇧⌥ and point at a word to translate it, or drag a rectangle to translate a region, like a screenshot."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "⇧⌥ を押しながら単語をポイントすると翻訳し、ドラッグするとスクリーンショットのように範囲を選んで翻訳できます。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "按住 ⇧⌥ 指向单词即可翻译；拖拽则可以像截屏一样框选区域翻译。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "按住 ⇧⌥ 指向單字即可翻譯；拖曳則可以像截圖一樣框選區域翻譯。"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "اضغط مع الاستمرار على ⇧⌥ وأشر إلى كلمة لترجمتها، أو اسحب لتحديد منطقة وترجمتها كما في لقطة الشاشة."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Halte ⇧⌥ gedrückt und zeige auf ein Wort, um es zu übersetzen, oder ziehe einen Bereich auf, um ihn wie bei einem Screenshot zu übersetzen."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mantén ⇧⌥ y señala una palabra para traducirla, o arrastra para seleccionar una región y traducirla, como en una captura de pantalla."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Maintenez ⇧⌥ et pointez un mot pour le traduire, ou faites glisser pour sélectionner une zone et la traduire, comme une capture d’écran."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "⇧⌥를 누른 채 단어를 가리키면 번역하고, 드래그하면 스크린샷처럼 영역을 선택해 번역합니다."
           }
         }
       }

@@ -32,6 +32,9 @@ struct TerminalSelectionTranslationAnchorView: View {
         bridge: TerminalSystemTranslationBridge
     ) async {
         do {
+            // Lets macOS present its language download/selection sheet when the
+            // configured language pair is not available yet.
+            try await session.prepareTranslation()
             let response = try await session.translate(request.text)
             let result = TerminalTranslationResult(
                 sourceText: response.sourceText,
@@ -46,8 +49,26 @@ struct TerminalSelectionTranslationAnchorView: View {
             )
             await bridge.finish(.success(result))
         } catch {
-            await bridge.finish(.failure(.invalidResponse))
+            await bridge.finish(.failure(Self.translationError(error)))
         }
+    }
+
+    nonisolated private static func translationError(_ error: Error) -> TerminalTranslationError {
+        if #available(macOS 26.0, *), TranslationError.notInstalled ~= error {
+            return .systemLanguageNotInstalled
+        }
+        if #available(macOS 26.0, *), TranslationError.alreadyCancelled ~= error {
+            return .cancelled
+        }
+        if TranslationError.unableToIdentifyLanguage ~= error {
+            return .systemLanguageUnidentifiable
+        }
+        if TranslationError.unsupportedLanguagePairing ~= error
+            || TranslationError.unsupportedSourceLanguage ~= error
+            || TranslationError.unsupportedTargetLanguage ~= error {
+            return .systemLanguagePairUnsupported
+        }
+        return .invalidResponse
     }
 }
 

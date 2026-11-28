@@ -679743,6 +679743,360 @@
         }
       }
     },
+    "terminalTranslation.error.systemLanguageNotInstalled": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "macOS Translation needs a language pack. Download it in System Settings > General > Language & Region > Translation Languages."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "macOS の翻訳には言語パックが必要です。「システム設定」>「一般」>「言語と地域」>「翻訳言語」でダウンロードしてください。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "macOS 翻译需要语言包。请在“系统设置”>“通用”>“语言与地区”>“翻译语言”中下载。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "macOS 翻譯需要語言套件。請在「系統設定」>「一般」>「語言與地區」>「翻譯語言」中下載。"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تتطلب ترجمة macOS حزمة لغة. نزّلها من إعدادات النظام > عام > اللغة والمنطقة > لغات الترجمة."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "macOS Übersetzung benötigt ein Sprachpaket. Lade es unter „Systemeinstellungen“ > „Allgemein“ > „Sprache & Region“ > „Übersetzungssprachen“ herunter."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La traducción de macOS necesita un paquete de idioma. Descárgalo en Ajustes del Sistema > General > Idioma y región > Idiomas de traducción."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La traduction macOS nécessite un pack de langue. Téléchargez-le dans Réglages Système > Général > Langue et région > Langues de traduction."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "macOS 번역에는 언어 팩이 필요합니다. '시스템 설정' > '일반' > '언어 및 지역' > '번역 언어'에서 다운로드하세요."
+          }
+        }
+      }
+    },
+    "terminalTranslation.error.systemLanguageUnidentifiable": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "macOS Translation couldn't detect the language. Choose a Source Language in Settings > Terminal > Translation."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "macOS の翻訳が言語を判別できませんでした。「設定」>「ターミナル」>「翻訳」でソース言語を選択してください。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "macOS 翻译无法识别语言。请在“设置”>“终端”>“翻译”中选择源语言。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "macOS 翻譯無法辨識語言。請在「設定」>「終端機」>「翻譯」中選擇來源語言。"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تعذّر على ترجمة macOS التعرف على اللغة. اختر لغة المصدر في الإعدادات > الطرفية > الترجمة."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "macOS Übersetzung konnte die Sprache nicht erkennen. Wähle unter „Einstellungen“ > „Terminal“ > „Übersetzung“ eine Ausgangssprache."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La traducción de macOS no pudo detectar el idioma. Elige un idioma de origen en Ajustes > Terminal > Traducción."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La traduction macOS n’a pas pu détecter la langue. Choisissez une langue source dans Réglages > Terminal > Traduction."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "macOS 번역이 언어를 식별하지 못했습니다. '설정' > '터미널' > '번역'에서 원본 언어를 선택하세요."
+          }
+        }
+      }
+    },
+    "terminalTranslation.error.systemLanguagePairUnsupported": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "macOS Translation doesn't support this language pair. Choose different languages in Settings > Terminal > Translation."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "macOS の翻訳はこの言語ペアに対応していません。「設定」>「ターミナル」>「翻訳」で言語を変更してください。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "macOS 翻译不支持该语言对。请在“设置”>“终端”>“翻译”中更换语言。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "macOS 翻譯不支援此語言組合。請在「設定」>「終端機」>「翻譯」中更換語言。"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لا تدعم ترجمة macOS هذا الزوج من اللغات. اختر لغات أخرى في الإعدادات > الطرفية > الترجمة."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "macOS Übersetzung unterstützt dieses Sprachpaar nicht. Wähle unter „Einstellungen“ > „Terminal“ > „Übersetzung“ andere Sprachen."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La traducción de macOS no admite este par de idiomas. Elige otros idiomas en Ajustes > Terminal > Traducción."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La traduction macOS ne prend pas en charge cette paire de langues. Choisissez d’autres langues dans Réglages > Terminal > Traduction."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "macOS 번역이 이 언어 쌍을 지원하지 않습니다. '설정' > '터미널' > '번역'에서 다른 언어를 선택하세요."
+          }
+        }
+      }
+    },
+    "terminalTranslation.source": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Source"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "原文"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "原文"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "原文"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "المصدر"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quelle"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Origen"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Texte source"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "원문"
+          }
+        }
+      }
+    },
+    "terminalTranslation.translation": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Translation"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "翻訳"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "翻译"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "翻譯"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الترجمة"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Übersetzung"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Traducción"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Traduction"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "번역"
+          }
+        }
+      }
+    },
+    "terminalTranslation.copySource": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Copy Source"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "原文をコピー"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "复制原文"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "複製原文"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "نسخ المصدر"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quelle kopieren"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Copiar origen"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Copier la source"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "원문 복사"
+          }
+        }
+      }
+    },
     "terminalTranslation.error.generic": {
       "extractionState": "manual",
       "localizations": {

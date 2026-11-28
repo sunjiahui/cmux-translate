@@ -3,6 +3,27 @@ import CmuxTerminalCore
 import GhosttyKit
 import SwiftUI
 
+/// Translucent marquee drawn while the user selects a region to translate.
+@MainActor
+private final class TerminalTranslationRegionOverlayView: NSView {
+    override init(frame frameRect: NSRect) {
+        super.init(frame: frameRect)
+        wantsLayer = true
+        layer?.backgroundColor = NSColor.controlAccentColor.withAlphaComponent(0.16).cgColor
+        layer?.borderColor = NSColor.controlAccentColor.cgColor
+        layer?.borderWidth = 1
+        layer?.cornerRadius = 2
+    }
+
+    required init?(coder: NSCoder) {
+        fatalError("init(coder:) is not supported")
+    }
+
+    override func hitTest(_ point: NSPoint) -> NSView? {
+        nil
+    }
+}
+
 extension GhosttyNSView {
     func addTranslateSelectionMenuItem(to menu: NSMenu, surface: ghostty_surface_t) {
         guard let settingsRuntime = AppDelegate.shared?.settingsRuntime else {
@@ -50,7 +71,8 @@ extension GhosttyNSView {
 
     func updateTerminalTranslationHover(
         at point: NSPoint,
-        surface: ghostty_surface_t
+        surface: ghostty_surface_t,
+        modifiers: NSEvent.ModifierFlags
     ) {
         guard let settingsRuntime = AppDelegate.shared?.settingsRuntime else {
             dismissTerminalTranslationHover()
@@ -61,6 +83,22 @@ extension GhosttyNSView {
         )
         guard configuration.enabled else {
             dismissTerminalTranslationHover()
+            return
+        }
+        guard terminalTranslationRegionStart == nil else {
+            dismissHoveredTerminalTranslationOnly()
+            return
+        }
+        // Word translation is explicit: hold ⇧⌥ so ordinary pointer movement
+        // never sends terminal text to a translation engine.
+        guard modifiers.intersection(.deviceIndependentFlagsMask).contains([.option, .shift]) else {
+            dismissHoveredTerminalTranslationOnly()
+            return
+        }
+        // Ignore pointer positions outside the terminal pane, such as the
+        // sidebar, toolbar and menu bar.
+        guard bounds.contains(point) else {
+            dismissHoveredTerminalTranslationOnly()
             return
         }
         guard configuration.hoverEnabled,
@@ -92,14 +130,16 @@ extension GhosttyNSView {
     }
 
     private func dismissHoveredTerminalTranslationOnly() {
-        guard terminalTranslationCoordinator?.activeSource == .hover else {
+        guard terminalTranslationCoordinator?.isSystemTranslationInFlight != true,
+              terminalTranslationCoordinator?.activeSource == .hover else {
             return
         }
         dismissTerminalTranslationHover()
     }
 
     func handleTerminalTranslationMouseExit() {
-        guard terminalTranslationPopover?.isShown != true,
+        guard terminalTranslationCoordinator?.isSystemTranslationInFlight != true,
+              terminalTranslationPopover?.isShown != true,
               terminalTranslationCoordinator?.activeSource == .hover else {
             return
         }
@@ -217,6 +257,212 @@ extension GhosttyNSView {
         return nil
         #endif
     }
+
+    // MARK: - Region translation (screenshot-style drag)
+
+    /// Starts a screenshot-style region selection when the translation gesture
+    /// is pressed. Returns `true` when the event was consumed.
+    func beginTerminalTranslationRegionSelection(with event: NSEvent) -> Bool {
+        let flags = event.modifierFlags.intersection(.deviceIndependentFlagsMask)
+        guard event.type == .leftMouseDown,
+              flags.contains([.option, .shift]),
+              let settingsRuntime = AppDelegate.shared?.settingsRuntime else {
+            return false
+        }
+        let configuration = TerminalTranslationConfiguration.current(
+            catalog: settingsRuntime.catalog
+        )
+        let point = convert(event.locationInWindow, from: nil)
+        guard configuration.enabled,
+              let surface = terminalTranslationSurface,
+              bounds.contains(point),
+              !passwordInputIsActive,
+              terminalTranslationGridGeometry(surface: surface) != nil else {
+            return false
+        }
+
+        dismissTerminalTranslationHover()
+        cancelTerminalPointerGestureForTranslation()
+        terminalTranslationRegionStart = point
+        installTerminalTranslationRegionOverlay()
+        updateTerminalTranslationRegionOverlay(
+            to: terminalTranslationRegionRect(from: point, to: point)
+        )
+        window?.makeFirstResponder(self)
+        if !terminalTranslationRegionCursorPushed {
+            NSCursor.crosshair.push()
+            terminalTranslationRegionCursorPushed = true
+        }
+        return true
+    }
+
+    /// Updates the marquee during a region drag. Returns `true` when consumed.
+    func updateTerminalTranslationRegionSelection(with event: NSEvent) -> Bool {
+        guard let start = terminalTranslationRegionStart else { return false }
+        let point = terminalTranslationRegionClampedPoint(
+            convert(event.locationInWindow, from: nil)
+        )
+        updateTerminalTranslationRegionOverlay(
+            to: terminalTranslationRegionRect(from: start, to: point)
+        )
+        return true
+    }
+
+    /// Finishes the marquee, extracts the covered terminal text and translates
+    /// it. Returns `true` when the event was consumed.
+    func finishTerminalTranslationRegionSelection(with event: NSEvent) -> Bool {
+        guard let start = terminalTranslationRegionStart else { return false }
+        let point = terminalTranslationRegionClampedPoint(
+            convert(event.locationInWindow, from: nil)
+        )
+        let rect = terminalTranslationRegionRect(from: start, to: point)
+        endTerminalTranslationRegionSelection()
+
+        guard let surface = terminalTranslationSurface,
+              let text = terminalTranslationRegionText(in: rect, surface: surface),
+              let coordinator = ensureTerminalTranslationCoordinator() else {
+            NSSound.beep()
+            return true
+        }
+        if !coordinator.requestRegion(
+            text: text,
+            anchorRect: rect,
+            sourceWidth: rect.width
+        ) {
+            NSSound.beep()
+        }
+        return true
+    }
+
+    /// Cancels an in-progress marquee with Escape. Returns `true` when consumed.
+    func cancelTerminalTranslationRegionSelectionIfNeeded(with event: NSEvent) -> Bool {
+        guard terminalTranslationRegionStart != nil, event.keyCode == 53 else {
+            return false
+        }
+        endTerminalTranslationRegionSelection()
+        return true
+    }
+
+    private func installTerminalTranslationRegionOverlay() {
+        terminalTranslationRegionOverlay?.removeFromSuperview()
+        let overlay = TerminalTranslationRegionOverlayView(frame: .zero)
+        addSubview(overlay)
+        terminalTranslationRegionOverlay = overlay
+    }
+
+    private func updateTerminalTranslationRegionOverlay(to rect: NSRect) {
+        terminalTranslationRegionOverlay?.frame = rect
+    }
+
+    private func endTerminalTranslationRegionSelection() {
+        terminalTranslationRegionStart = nil
+        terminalTranslationRegionOverlay?.removeFromSuperview()
+        terminalTranslationRegionOverlay = nil
+        if terminalTranslationRegionCursorPushed {
+            NSCursor.pop()
+            terminalTranslationRegionCursorPushed = false
+        }
+    }
+
+    private func terminalTranslationRegionClampedPoint(_ point: NSPoint) -> NSPoint {
+        NSPoint(
+            x: min(max(0, point.x), bounds.width),
+            y: min(max(0, point.y), bounds.height)
+        )
+    }
+
+    private func terminalTranslationRegionRect(from start: NSPoint, to end: NSPoint) -> NSRect {
+        NSRect(
+            x: min(start.x, end.x),
+            y: min(start.y, end.y),
+            width: abs(end.x - start.x),
+            height: abs(end.y - start.y)
+        )
+    }
+
+    private struct TerminalTranslationGridGeometry {
+        let gridRect: NSRect
+        let cellWidth: CGFloat
+        let cellHeight: CGFloat
+        let columns: Int
+        let rows: Int
+    }
+
+    private func terminalTranslationGridGeometry(
+        surface: ghostty_surface_t
+    ) -> TerminalTranslationGridGeometry? {
+        var metrics = ghostty_surface_grid_metrics_s()
+        guard ghostty_surface_grid_metrics(surface, &metrics),
+              metrics.columns > 0,
+              metrics.rows > 0,
+              metrics.cell_width.isFinite, metrics.cell_width > 0,
+              metrics.cell_height.isFinite, metrics.cell_height > 0,
+              metrics.padding_left.isFinite, metrics.padding_top.isFinite else {
+            return nil
+        }
+        let cellWidth = CGFloat(metrics.cell_width)
+        let cellHeight = CGFloat(metrics.cell_height)
+        let gridRect = NSRect(
+            x: CGFloat(metrics.padding_left),
+            y: bounds.height - CGFloat(metrics.padding_top) - CGFloat(metrics.rows) * cellHeight,
+            width: CGFloat(metrics.columns) * cellWidth,
+            height: CGFloat(metrics.rows) * cellHeight
+        )
+        return TerminalTranslationGridGeometry(
+            gridRect: gridRect,
+            cellWidth: cellWidth,
+            cellHeight: cellHeight,
+            columns: Int(metrics.columns),
+            rows: Int(metrics.rows)
+        )
+    }
+
+    private func terminalTranslationRegionText(
+        in rect: NSRect,
+        surface: ghostty_surface_t
+    ) -> String? {
+        guard let geometry = terminalTranslationGridGeometry(surface: surface),
+              let range = TerminalTranslationRegionGeometry.cellRange(
+                for: rect,
+                gridRect: geometry.gridRect,
+                cellWidth: geometry.cellWidth,
+                cellHeight: geometry.cellHeight,
+                columns: geometry.columns,
+                rows: geometry.rows
+              ) else {
+            return nil
+        }
+
+        var selection = ghostty_selection_s()
+        selection.top_left.tag = GHOSTTY_POINT_VIEWPORT
+        selection.top_left.coord = GHOSTTY_POINT_COORD_EXACT
+        selection.top_left.x = UInt32(range.startColumn)
+        selection.top_left.y = UInt32(range.startRow)
+        selection.bottom_right.tag = GHOSTTY_POINT_VIEWPORT
+        selection.bottom_right.coord = GHOSTTY_POINT_COORD_EXACT
+        selection.bottom_right.x = UInt32(range.endColumn)
+        selection.bottom_right.y = UInt32(range.endRow)
+        selection.rectangle = true
+
+        var text = ghostty_text_s()
+        guard ghostty_surface_read_text(surface, selection, &text) else { return nil }
+        defer { ghostty_surface_free_text(surface, &text) }
+        guard text.text_len > 0, let bytes = text.text else { return nil }
+        let raw = String(decoding: Data(bytes: bytes, count: Int(text.text_len)), as: UTF8.self)
+        let trimmedLines = raw
+            .split(separator: "\n", omittingEmptySubsequences: false)
+            .map { line -> String in
+                var value = String(line)
+                while value.last == " " || value.last == "\t" {
+                    value.removeLast()
+                }
+                return value
+            }
+        let joined = trimmedLines
+            .joined(separator: "\n")
+            .trimmingCharacters(in: .whitespacesAndNewlines)
+        return joined.isEmpty ? nil : joined
+    }
 }
 
 extension GhosttyNSView: NSPopoverDelegate {
@@ -226,6 +472,9 @@ extension GhosttyNSView: NSPopoverDelegate {
             return
         }
         terminalTranslationPopover = nil
+        guard terminalTranslationCoordinator?.isSystemTranslationInFlight != true else {
+            return
+        }
         terminalTranslationCoordinator?.dismiss()
         selectionTranslationHostView?.removeFromSuperview()
         selectionTranslationHostView = nil

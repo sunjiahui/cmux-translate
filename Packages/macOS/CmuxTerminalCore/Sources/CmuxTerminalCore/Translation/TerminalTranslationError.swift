@@ -14,4 +14,12 @@ public enum TerminalTranslationError: Error, Equatable, Sendable {
     case httpStatus(Int)
     /// The endpoint response did not contain translated text.
     case invalidResponse
+    /// macOS Translation needs a language pack that is not installed.
+    case systemLanguageNotInstalled
+    /// macOS Translation could not identify the source language.
+    case systemLanguageUnidentifiable
+    /// macOS Translation does not support the configured language pair.
+    case systemLanguagePairUnsupported
+    /// The system translation session was cancelled.
+    case cancelled
 }

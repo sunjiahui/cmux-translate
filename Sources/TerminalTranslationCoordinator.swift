@@ -21,6 +21,8 @@ final class TerminalTranslationCoordinator {
     private(set) var isPresented = false
     private(set) var anchorRect = CGRect.zero
     private(set) var activeSource: TerminalTranslationSource?
+    /// Width of the dragged region, used to size the result popover.
+    private(set) var sourceRegionWidth: CGFloat = 0
 
     private let runtime: any TerminalTranslationRequestRouting
     private let systemTranslator: SystemTranslator
@@ -29,6 +31,11 @@ final class TerminalTranslationCoordinator {
     private let requestPolicy = TerminalTranslationRequestPolicy()
     private var requestTask: Task<Void, Never>?
     private var cancelSystemTranslation: SystemCancellation?
+
+    /// Whether a macOS Translation session is active. While it is, moving the
+    /// pointer or closing the popover must not cancel the session because the
+    /// system may be showing its language download sheet.
+    var isSystemTranslationInFlight: Bool { cancelSystemTranslation != nil }
     private var requestSerial: UInt = 0
     private var cache: [CacheKey: TerminalTranslationResult] = [:]
     private var hoveredRequestKey: CacheKey?
@@ -48,10 +55,17 @@ final class TerminalTranslationCoordinator {
     }
 
     func requestHover(text: String, anchorRect: CGRect) {
+        sourceRegionWidth = 0
         let configuration = runtime.configuration
         guard configuration.enabled,
               configuration.hoverEnabled else {
             dismiss()
+            return
+        }
+        // A macOS Translation session can be showing the system language
+        // download sheet. Starting another hover request would tear that
+        // session down, leaving the sheet visible but unusable.
+        if activeSource == .hover, cancelSystemTranslation != nil {
             return
         }
         guard let normalized = requestPolicy.normalizedText(text) else {
@@ -78,6 +92,7 @@ final class TerminalTranslationCoordinator {
     }
 
     func requestSelection(text: String, anchorRect: CGRect) -> Bool {
+        sourceRegionWidth = 0
         let configuration = runtime.configuration
         guard configuration.enabled,
               configuration.selectionEnabled,
@@ -94,8 +109,34 @@ final class TerminalTranslationCoordinator {
         return true
     }
 
+    /// Translates text extracted from a screenshot-style region drag.
+    ///
+    /// Region translation is part of the hover interaction surface rather than
+    /// the context-menu selection flow, so it only requires the master toggle.
+    func requestRegion(
+        text: String,
+        anchorRect: CGRect,
+        sourceWidth: CGFloat
+    ) -> Bool {
+        let configuration = runtime.configuration
+        guard configuration.enabled,
+              let normalized = requestPolicy.normalizedText(text) else {
+            return false
+        }
+        hoveredRequestKey = nil
+        sourceRegionWidth = max(0, sourceWidth)
+        start(
+            text: normalized,
+            source: .region,
+            anchorRect: anchorRect,
+            delayMilliseconds: 0
+        )
+        return true
+    }
+
     func dismiss() {
         hoveredRequestKey = nil
+        sourceRegionWidth = 0
         requestSerial &+= 1
         requestTask?.cancel()
         requestTask = nil
@@ -151,10 +192,9 @@ final class TerminalTranslationCoordinator {
                     onPresent(self, anchorRect)
                     return
                 }
-                isLoading = true
-                isPresented = true
-                onPresent(self, anchorRect)
                 if configuration.engine == .system {
+                    // The system may present the language download sheet; keep
+                    // our custom popover out of the way until it finishes.
                     cancelSystemTranslation = systemTranslator(
                         request,
                         anchorRect
@@ -162,6 +202,9 @@ final class TerminalTranslationCoordinator {
                         self?.finish(result, serial: serial, key: key)
                     }
                 } else {
+                    isLoading = true
+                    isPresented = true
+                    onPresent(self, anchorRect)
                     let result = try await runtime.translate(request)
                     finish(.success(result), serial: serial, key: key)
                 }
@@ -189,7 +232,15 @@ final class TerminalTranslationCoordinator {
             translatedText = value.translatedText
         case .failure(let error):
             if error is CancellationError { return }
+            if let translationError = error as? TerminalTranslationError,
+               translationError == .cancelled {
+                return
+            }
             errorMessage = Self.errorDescription(error)
+        }
+        if !isPresented {
+            isPresented = true
+            onPresent(self, anchorRect)
         }
     }
 
@@ -203,7 +254,13 @@ final class TerminalTranslationCoordinator {
             return String(localized: "terminalTranslation.error.unavailable", defaultValue: "macOS Translation requires macOS 15 or newer. Choose the OpenAI-compatible engine instead.")
         case .httpStatus:
             return String(localized: "terminalTranslation.error.httpStatus", defaultValue: "The translation API rejected the request.")
-        case .invalidResponse, .invalidText, nil:
+        case .systemLanguageNotInstalled:
+            return String(localized: "terminalTranslation.error.systemLanguageNotInstalled", defaultValue: "macOS Translation needs a language pack. Download it in System Settings > General > Language & Region > Translation Languages.")
+        case .systemLanguageUnidentifiable:
+            return String(localized: "terminalTranslation.error.systemLanguageUnidentifiable", defaultValue: "macOS Translation couldn't detect the language. Choose a Source Language in Settings > Terminal > Translation.")
+        case .systemLanguagePairUnsupported:
+            return String(localized: "terminalTranslation.error.systemLanguagePairUnsupported", defaultValue: "macOS Translation doesn't support this language pair. Choose different languages in Settings > Terminal > Translation.")
+        case .cancelled, .invalidResponse, .invalidText, nil:
             return String(localized: "terminalTranslation.error.generic", defaultValue: "Translation failed. Check the translation engine settings and try again.")
         }
     }

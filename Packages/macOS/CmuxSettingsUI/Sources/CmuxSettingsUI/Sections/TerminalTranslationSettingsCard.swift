@@ -107,8 +107,8 @@ struct TerminalTranslationSettingsCard: View {
             SettingsCardDivider()
             SettingsCardRow(
                 configurationReview: .json("terminal.translation.hoverEnabled"),
-                String(localized: "settings.terminal.translation.hover", defaultValue: "Translate Word on Hover"),
-                subtitle: String(localized: "settings.terminal.translation.hover.subtitle", defaultValue: "Show a translation after the pointer rests on a terminal word.")
+                String(localized: "settings.terminal.translation.hover", defaultValue: "Translate Word with ⇧⌥"),
+                subtitle: String(localized: "settings.terminal.translation.hover.subtitle", defaultValue: "Translate a word while holding ⇧⌥ over it.")
             ) {
                 Toggle("", isOn: Binding(get: { hoverEnabled.current }, set: { hoverEnabled.set($0) }))
                     .labelsHidden()
@@ -144,6 +144,13 @@ struct TerminalTranslationSettingsCard: View {
                     .labelsHidden()
                     .controlSize(.small)
                     .disabled(!enabled.current)
+            }
+            if enabled.current {
+                SettingsCardDivider()
+                SettingsCardNote(String(
+                    localized: "settings.terminal.translation.regionHint",
+                    defaultValue: "Hold ⇧⌥ and point at a word to translate it, or drag a rectangle to translate a region, like a screenshot."
+                ))
             }
             SettingsCardDivider()
             SettingsCardRow(

@@ -4,4 +4,6 @@ public enum TerminalTranslationSource: String, Sendable {
     case hover
     /// The user's terminal text selection.
     case selection
+    /// A rectangular region dragged over the terminal, screenshot style.
+    case region
 }

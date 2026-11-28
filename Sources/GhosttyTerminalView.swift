@@ -4208,6 +4208,13 @@ class GhosttyNSView: NSView, NSUserInterfaceValidations {
     var selectionTranslationHostView: NSView?
     var terminalTranslationCoordinator: TerminalTranslationCoordinator?
     var terminalTranslationPopover: NSPopover?
+    /// Exposes the private live surface to the translation extensions.
+    var terminalTranslationSurface: ghostty_surface_t? { surface }
+    /// Cancels a pending terminal pointer gesture before a translation region drag.
+    func cancelTerminalPointerGestureForTranslation() { terminalPointerGesture.cancel() }
+    var terminalTranslationRegionStart: NSPoint?
+    var terminalTranslationRegionOverlay: NSView?
+    var terminalTranslationRegionCursorPushed = false
     var firstResponderFocusTransactionId: UUID?
     var onFocus: (() -> Void)?
     var onTriggerFlash: (() -> Void)?
@@ -7388,6 +7395,7 @@ class GhosttyNSView: NSView, NSUserInterfaceValidations {
         // A disconnected shared-terminal view sends nothing until Reattach.
         if terminalSurface?.sharingViewDetached == true { return }
         if routeInputDuringClipboardRead(event) { return }
+        if cancelTerminalTranslationRegionSelectionIfNeeded(with: event) { return }
         let cancelledDeferredAdmission = terminalSurface?.didReceiveExplicitInput() == true
 #if DEBUG
         let typingTimingStart = CmuxTypingTiming.start()
@@ -8097,7 +8105,16 @@ class GhosttyNSView: NSView, NSUserInterfaceValidations {
             suppressPathHover: suppressCommandPathHover
         )
         updateCodexActionCommandHover(at: eventPoint, surface: surface)
-        updateTerminalTranslationHover(at: eventPoint, surface: surface)
+        // Pressing the translation chord while the pointer already rests on a
+        // word should translate it without requiring another mouse move.
+        if event.modifierFlags.contains([.option, .shift]),
+           bounds.contains(eventPoint) {
+            updateTerminalTranslationHover(
+                at: eventPoint,
+                surface: surface,
+                modifiers: event.modifierFlags
+            )
+        }
     }
 
     /// Re-sends the pointer with the live modifiers so Ghostty asks the link
@@ -8620,6 +8637,7 @@ class GhosttyNSView: NSView, NSUserInterfaceValidations {
 
     override func mouseDown(with event: NSEvent) {
         if routeInputDuringClipboardRead(event) { return }
+        if beginTerminalTranslationRegionSelection(with: event) { return }
         terminalPointerGesture.cancel()
         reconcileGhosttyMouseButtons(
             reason: "mouseDown.preflight",
@@ -8671,6 +8689,7 @@ class GhosttyNSView: NSView, NSUserInterfaceValidations {
     }
 
     override func mouseUp(with event: NSEvent) {
+        if finishTerminalTranslationRegionSelection(with: event) { return }
         #if DEBUG
         cmuxDebugLog("terminal.mouseUp surface=\(terminalSurface?.id.uuidString.prefix(5) ?? "nil") mods=[\(debugModifierString(event.modifierFlags))]")
         #endif
@@ -10018,7 +10037,11 @@ class GhosttyNSView: NSView, NSUserInterfaceValidations {
             suppressPathHover: suppressCommandPathHover
         )
         updateCodexActionCommandHover(at: eventPoint, surface: surface)
-        updateTerminalTranslationHover(at: eventPoint, surface: surface)
+        updateTerminalTranslationHover(
+            at: eventPoint,
+            surface: surface,
+            modifiers: event.modifierFlags
+        )
     }
 
     override func mouseEntered(with event: NSEvent) {
@@ -10088,6 +10111,7 @@ class GhosttyNSView: NSView, NSUserInterfaceValidations {
 
     override func mouseDragged(with event: NSEvent) {
         if routeInputDuringClipboardRead(event) { return }
+        if updateTerminalTranslationRegionSelection(with: event) { return }
         pressedCodexActionCommand = nil
         synchronizeGhosttyMouseSurfaceIdentity()
         guard let surface = surface else { return }
