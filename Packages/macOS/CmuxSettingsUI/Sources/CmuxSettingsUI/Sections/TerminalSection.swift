@@ -8,8 +8,11 @@ import SwiftUI
 /// the JSON-backed Resume Commands editor.
 @MainActor
 public struct TerminalSection: View {
+    private let defaultsStore: UserDefaultsSettingsStore
     private let jsonStore: JSONConfigStore
     private let catalog: SettingCatalog
+    private let secretStore: SecretFileStore
+    private let errorLog: SettingsErrorLog
     private let hostActions: SettingsHostActions
     private let sessionContentWidthSettings = SessionContentWidthSettings()
 
@@ -47,8 +50,13 @@ public struct TerminalSection: View {
         defaultsStore: UserDefaultsSettingsStore,
         jsonStore: JSONConfigStore,
         catalog: SettingCatalog,
+        secretStore: SecretFileStore,
+        errorLog: SettingsErrorLog,
         hostActions: SettingsHostActions
     ) {
+        self.secretStore = secretStore
+        self.errorLog = errorLog
+        self.defaultsStore = defaultsStore
         self.jsonStore = jsonStore
         self.catalog = catalog
         self.hostActions = hostActions
@@ -95,6 +103,12 @@ public struct TerminalSection: View {
         Group {
             SettingsSectionHeader(String(localized: "settings.section.terminal", defaultValue: "Terminal"), section: .terminal)
             mainCard
+            TerminalTranslationSettingsCard(
+                defaultsStore: defaultsStore,
+                catalog: catalog,
+                secretStore: secretStore,
+                errorLog: errorLog
+            )
             TerminalGhosttyOptionsCard(hostActions: hostActions)
             LocalTmuxSettingsCard(hostActions: hostActions)
             resumeCommandsCard

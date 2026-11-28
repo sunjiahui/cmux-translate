@@ -72,6 +72,16 @@ Terminal presentation settings from Settings > Terminal.
 | `terminal.titleUpdates` | object | — | Terminal title update throttling and diagnostics. |
 | `terminal.runawayMemoryGuardrail` | object | — | Per-pane process-tree memory monitoring. |
 | `terminal.copyOnSelect` | boolean | `false` | When true, copy selected terminal text to the system clipboard when the selection is committed. When false, cmux does not emit a Ghostty copy-on-select override; Ghostty config and defaults control selection-clipboard behavior. |
+| `terminal.translation` | object | — | Opt-in hover and selection translation for rendered terminal text. The API key is stored separately in a private file, not in cmux.json. |
+| `terminal.translation.enabled` | boolean | `false` | Enable terminal translation. Disabled by default so terminal text is not translated or sent until the user opts in. |
+| `terminal.translation.hoverEnabled` | boolean | `false` | Translate a word after the pointer remains over it for the configured delay. |
+| `terminal.translation.selectionEnabled` | boolean | `true` | Offer Translate Selection for selected terminal text. |
+| `terminal.translation.hoverDelayMilliseconds` | integer | `500` | Delay from 200 to 3000 milliseconds before a stationary hovered word is translated. |
+| `terminal.translation.sourceLanguage` | BCP 47 string | `"auto"` | Source language, or `"auto"` to detect it. |
+| `terminal.translation.targetLanguage` | BCP 47 string | `"zh-Hans"` | Target language. |
+| `terminal.translation.engine` | `"system"` or `"openAICompatible"` | `"system"` | Use macOS Translation or an OpenAI-compatible API. macOS Translation requires macOS 15 or newer. |
+| `terminal.translation.openAICompatible.baseURL` | URI string | `"https://api.openai.com/v1"` | OpenAI-compatible API root URL. |
+| `terminal.translation.openAICompatible.model` | string | `""` | Model identifier used for translation. |
 | `terminal.showCopyConfirmation` | boolean | `false` | Briefly show "Copied to clipboard" at the bottom of a terminal after selecting text copies it. Applies whether copyOnSelect or Ghostty's copy-on-select turned copying on. Copies made with a keyboard shortcut or by a program (OSC 52) never show it. |
 | `terminal.confirmUnsafePaste` | boolean | `false` | When true, a paste that Ghostty's clipboard-paste-protection flags as unsafe (for example, text with a line break going to a program that has not enabled bracketed paste) waits for confirmation in a sheet attached to the terminal's window. When false, cmux pastes it without asking. OSC 52 clipboard reads are not affected. |
 | `terminal.reflowHardWrapOnCopy` | boolean | `false` | When true, copying terminal text also joins a line that exactly fills the terminal width onto the next line, undoing hard wraps a program inserted at the grid edge. Soft-wrapped rows are always joined. |

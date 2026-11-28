@@ -229,12 +229,33 @@ class SchemaParityTests(unittest.TestCase):
             "update skills/cmux-settings/references/all-keys.md).",
         )
 
+    def test_translation_base_url_allows_https_and_loopback_http_only(self):
+        pattern = self.paths[
+            "terminal.translation.openAICompatible.baseURL"
+        ]["pattern"]
+        matcher = re.compile(pattern)
+
+        for allowed in (
+            "https://api.example.test/v1",
+            "http://localhost:11434/v1",
+            "http://127.0.0.1:11434/v1",
+            "http://[::1]:11434/v1",
+        ):
+            self.assertIsNotNone(matcher.match(allowed), allowed)
+        for rejected in (
+            "http://api.example.test/v1",
+            "http://192.168.1.20/v1",
+        ):
+            self.assertIsNone(matcher.match(rejected), rejected)
+
     def test_every_json_backed_catalog_key_is_in_the_schema(self):
-        # JSONKey and SecretFileKey ids are read straight from cmux.json.
+        # JSONKey ids are read from cmux.json. SecretFileKey values intentionally
+        # live in private files and must not be advertised in the shared schema.
         missing = sorted(
             f"{key_id} ({name})"
             for key_id, (kind, _, name) in self.catalog.items()
-            if kind != "DefaultsKey" and key_id not in self.paths
+            if kind not in ("DefaultsKey", "SecretFileKey")
+            and key_id not in self.paths
         )
         self.assertEqual(missing, [], "JSON-backed catalog keys missing from the schema")
 

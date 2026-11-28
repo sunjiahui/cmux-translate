@@ -4264,6 +4264,12 @@
 		40CEF603FB3F6F03B5CB2965 /* TerminalSurfaceTestTeardown.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA11C5ADC15512A75E032CCA /* TerminalSurfaceTestTeardown.swift */; };
 		A6A6A6A60000000000000001 /* TerminalTabAgentIcon.swift in Sources */ = {isa = PBXBuildFile; fileRef = A6A6A6A60000000000000002 /* TerminalTabAgentIcon.swift */; };
 		A91C0D0F0000000000000002 /* TerminalTabIconRegressionTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A91C0D0F0000000000000001 /* TerminalTabIconRegressionTests.swift */; };
+		2F437514CDE46AD935E36A99 /* TerminalTranslationConfiguration.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0ED922C7718A99956DA1D0D2 /* TerminalTranslationConfiguration.swift */; };
+		0D2E0122A0C998D390EBBDC2 /* TerminalTranslationCoordinator.swift in Sources */ = {isa = PBXBuildFile; fileRef = AAE44CFAB271B7FE2BAE7C8A /* TerminalTranslationCoordinator.swift */; };
+		CE35E3A59684414461DC45F7 /* TerminalTranslationCoordinatorTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9E7BB008DE31C25FC3D6D95E /* TerminalTranslationCoordinatorTests.swift */; };
+		03BE6C22E8EA49917E67FB42 /* TerminalTranslationPopoverView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3C24CBC89C4BDD8EC636C856 /* TerminalTranslationPopoverView.swift */; };
+		F4AA4DD9D0C8CC17A7C7059B /* TerminalTranslationRequestRouting.swift in Sources */ = {isa = PBXBuildFile; fileRef = 00D5EA6E998290CE3686AC2E /* TerminalTranslationRequestRouting.swift */; };
+		596F54EB1EA38976A17FAFD6 /* TerminalTranslationRuntime.swift in Sources */ = {isa = PBXBuildFile; fileRef = B664BEA1C4DED74877D2D1F9 /* TerminalTranslationRuntime.swift */; };
 		F83620020000000000000001 /* TerminalTTYSessionIdentity.swift in Sources */ = {isa = PBXBuildFile; fileRef = F83620020000000000000002 /* TerminalTTYSessionIdentity.swift */; };
 		7BD009EEE5F7443C8EAFDEA6 /* TerminalTTYSessionIdentityTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = CDA45BE3861EEBF458303ED3 /* TerminalTTYSessionIdentityTests.swift */; };
 		EC010A01 /* TerminalUploadCommand.swift in Sources */ = {isa = PBXBuildFile; fileRef = EC010A02 /* TerminalUploadCommand.swift */; };
@@ -8943,6 +8949,12 @@
 		AA11C5ADC15512A75E032CCA /* TerminalSurfaceTestTeardown.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "TerminalSurfaceTestTeardown.swift"; sourceTree = "<group>"; };
 		A6A6A6A60000000000000002 /* TerminalTabAgentIcon.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TerminalTabAgentIcon.swift; sourceTree = "<group>"; };
 		A91C0D0F0000000000000001 /* TerminalTabIconRegressionTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TerminalTabIconRegressionTests.swift; sourceTree = "<group>"; };
+		0ED922C7718A99956DA1D0D2 /* TerminalTranslationConfiguration.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TerminalTranslationConfiguration.swift; sourceTree = "<group>"; };
+		AAE44CFAB271B7FE2BAE7C8A /* TerminalTranslationCoordinator.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TerminalTranslationCoordinator.swift; sourceTree = "<group>"; };
+		9E7BB008DE31C25FC3D6D95E /* TerminalTranslationCoordinatorTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "TerminalTranslationCoordinatorTests.swift"; sourceTree = "<group>"; };
+		3C24CBC89C4BDD8EC636C856 /* TerminalTranslationPopoverView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TerminalTranslationPopoverView.swift; sourceTree = "<group>"; };
+		00D5EA6E998290CE3686AC2E /* TerminalTranslationRequestRouting.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TerminalTranslationRequestRouting.swift; sourceTree = "<group>"; };
+		B664BEA1C4DED74877D2D1F9 /* TerminalTranslationRuntime.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TerminalTranslationRuntime.swift; sourceTree = "<group>"; };
 		F83620020000000000000002 /* TerminalTTYSessionIdentity.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TerminalTTYSessionIdentity.swift; sourceTree = "<group>"; };
 		CDA45BE3861EEBF458303ED3 /* TerminalTTYSessionIdentityTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "TerminalTTYSessionIdentityTests.swift"; sourceTree = "<group>"; };
 		EC010A02 /* TerminalUploadCommand.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TerminalUploadCommand.swift; sourceTree = "<group>"; };
@@ -12704,6 +12716,11 @@
 				D4D9700C7689786CCDB82CAE /* TerminalController+AgentMessageClaim.swift */,
 				17A22999A4C0E113B255C2E7 /* NotificationsPopoverView.swift */,
 				067ED4C318664E11B67921F3 /* AppDelegate+NotificationsPopoverDigits.swift */,
+				0ED922C7718A99956DA1D0D2 /* TerminalTranslationConfiguration.swift */,
+				AAE44CFAB271B7FE2BAE7C8A /* TerminalTranslationCoordinator.swift */,
+				3C24CBC89C4BDD8EC636C856 /* TerminalTranslationPopoverView.swift */,
+				B664BEA1C4DED74877D2D1F9 /* TerminalTranslationRuntime.swift */,
+				00D5EA6E998290CE3686AC2E /* TerminalTranslationRequestRouting.swift */,
 			);
 			path = Sources;
 			sourceTree = "<group>";
@@ -14359,6 +14376,7 @@
 				C0C7EE23B232921D28CA56FD /* NotificationsPopoverDrawnRowsTests.swift */,
 				C6BD7F10185DA1F7C53B33A3 /* RemoteTmuxHostSocketNameTests.swift */,
 				9A7B328A8031722C38545CA7 /* SafariCookieImportTests.swift */,
+				9E7BB008DE31C25FC3D6D95E /* TerminalTranslationCoordinatorTests.swift */,
 			);
 			path = cmuxTests;
 			sourceTree = "<group>";
@@ -17628,6 +17646,11 @@
 				D36A00090000000000000001 /* TerminalSurface+RendererRealizationSurface.swift in Sources */,
 				C750500000000000000000B1 /* TerminalSurfaceRuntimeWiring.swift in Sources */,
 				A6A6A6A60000000000000001 /* TerminalTabAgentIcon.swift in Sources */,
+				2F437514CDE46AD935E36A99 /* TerminalTranslationConfiguration.swift in Sources */,
+				0D2E0122A0C998D390EBBDC2 /* TerminalTranslationCoordinator.swift in Sources */,
+				03BE6C22E8EA49917E67FB42 /* TerminalTranslationPopoverView.swift in Sources */,
+				F4AA4DD9D0C8CC17A7C7059B /* TerminalTranslationRequestRouting.swift in Sources */,
+				596F54EB1EA38976A17FAFD6 /* TerminalTranslationRuntime.swift in Sources */,
 				F83620020000000000000001 /* TerminalTTYSessionIdentity.swift in Sources */,
 				EC010A01 /* TerminalUploadCommand.swift in Sources */,
 				EC7F0101 /* TerminalUploadFailureNotification.swift in Sources */,
@@ -19617,6 +19640,7 @@
 				99230001992300019923000E /* TerminalStartupRestoreFailureTests.swift in Sources */,
 				40CEF603FB3F6F03B5CB2965 /* TerminalSurfaceTestTeardown.swift in Sources */,
 				A91C0D0F0000000000000002 /* TerminalTabIconRegressionTests.swift in Sources */,
+				CE35E3A59684414461DC45F7 /* TerminalTranslationCoordinatorTests.swift in Sources */,
 				7BD009EEE5F7443C8EAFDEA6 /* TerminalTTYSessionIdentityTests.swift in Sources */,
 				EC010C01 /* TerminalUploadCommandTests.swift in Sources */,
 				EC7F0201 /* TerminalUploadFailureNotificationTests.swift in Sources */,

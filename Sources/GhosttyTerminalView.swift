@@ -4206,6 +4206,8 @@ class GhosttyNSView: NSView, NSUserInterfaceValidations {
     var suppressingReparentFocus: Bool = false
     var tabId: UUID?
     var selectionTranslationHostView: NSView?
+    var terminalTranslationCoordinator: TerminalTranslationCoordinator?
+    var terminalTranslationPopover: NSPopover?
     var firstResponderFocusTransactionId: UUID?
     var onFocus: (() -> Void)?
     var onTriggerFlash: (() -> Void)?
@@ -8095,6 +8097,7 @@ class GhosttyNSView: NSView, NSUserInterfaceValidations {
             suppressPathHover: suppressCommandPathHover
         )
         updateCodexActionCommandHover(at: eventPoint, surface: surface)
+        updateTerminalTranslationHover(at: eventPoint, surface: surface)
     }
 
     /// Re-sends the pointer with the live modifiers so Ghostty asks the link
@@ -10015,6 +10018,7 @@ class GhosttyNSView: NSView, NSUserInterfaceValidations {
             suppressPathHover: suppressCommandPathHover
         )
         updateCodexActionCommandHover(at: eventPoint, surface: surface)
+        updateTerminalTranslationHover(at: eventPoint, surface: surface)
     }
 
     override func mouseEntered(with event: NSEvent) {
@@ -10062,6 +10066,7 @@ class GhosttyNSView: NSView, NSUserInterfaceValidations {
     }
 
     override func mouseExited(with event: NSEvent) {
+        handleTerminalTranslationMouseExit()
         terminalPointerGesture.invalidateLinkActivation()
         pressedCodexActionCommand = nil
         if codexActionCommandHovering {

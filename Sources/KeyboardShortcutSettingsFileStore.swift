@@ -613,6 +613,82 @@ final class CmuxSettingsFileStore {
             logInvalid("terminal.focusTextBoxOnNewTerminals", sourcePath: sourcePath)
         }
 
+        if let rawTranslation = section["translation"],
+           let translation = rawTranslation as? [String: Any] {
+            let terminal = SettingCatalog().terminal
+            if let value = jsonBool(translation["enabled"]) {
+                snapshot.managedUserDefaults[terminal.translationEnabled.userDefaultsKey] = .bool(value)
+            } else if translation.keys.contains("enabled") {
+                logInvalid(terminal.translationEnabled.id, sourcePath: sourcePath)
+            }
+            if let value = jsonBool(translation["hoverEnabled"]) {
+                snapshot.managedUserDefaults[terminal.translationHoverEnabled.userDefaultsKey] = .bool(value)
+            } else if translation.keys.contains("hoverEnabled") {
+                logInvalid(terminal.translationHoverEnabled.id, sourcePath: sourcePath)
+            }
+            if let value = jsonBool(translation["selectionEnabled"]) {
+                snapshot.managedUserDefaults[terminal.translationSelectionEnabled.userDefaultsKey] = .bool(value)
+            } else if translation.keys.contains("selectionEnabled") {
+                logInvalid(terminal.translationSelectionEnabled.id, sourcePath: sourcePath)
+            }
+            if let value = jsonInt(translation["hoverDelayMilliseconds"]),
+               (200...3000).contains(value) {
+                snapshot.managedUserDefaults[
+                    terminal.translationHoverDelayMilliseconds.userDefaultsKey
+                ] = .int(value)
+            } else if translation.keys.contains("hoverDelayMilliseconds") {
+                logInvalid(terminal.translationHoverDelayMilliseconds.id, sourcePath: sourcePath)
+            }
+            let supportedSourceLanguages = Set([
+                "auto", "en", "zh-Hans", "zh-Hant", "ja", "ko", "fr",
+                "de", "es", "pt", "it", "ru", "ar",
+            ])
+            if let value = jsonString(translation["sourceLanguage"]),
+               supportedSourceLanguages.contains(value) {
+                snapshot.managedUserDefaults[
+                    terminal.translationSourceLanguage.userDefaultsKey
+                ] = .string(value)
+            } else if translation.keys.contains("sourceLanguage") {
+                logInvalid(terminal.translationSourceLanguage.id, sourcePath: sourcePath)
+            }
+            let supportedTargetLanguages = supportedSourceLanguages.subtracting(["auto"])
+            if let value = jsonString(translation["targetLanguage"]),
+               supportedTargetLanguages.contains(value) {
+                snapshot.managedUserDefaults[
+                    terminal.translationTargetLanguage.userDefaultsKey
+                ] = .string(value)
+            } else if translation.keys.contains("targetLanguage") {
+                logInvalid(terminal.translationTargetLanguage.id, sourcePath: sourcePath)
+            }
+            if let value = jsonString(translation["engine"]),
+               value == "system" || value == "openAICompatible" {
+                snapshot.managedUserDefaults[terminal.translationEngine.userDefaultsKey] = .string(value)
+            } else if translation.keys.contains("engine") {
+                logInvalid(terminal.translationEngine.id, sourcePath: sourcePath)
+            }
+            if let rawOpenAI = translation["openAICompatible"],
+               let openAI = rawOpenAI as? [String: Any] {
+                if let value = jsonString(openAI["baseURL"]) {
+                    snapshot.managedUserDefaults[
+                        terminal.translationOpenAIBaseURL.userDefaultsKey
+                    ] = .string(value)
+                } else if openAI.keys.contains("baseURL") {
+                    logInvalid(terminal.translationOpenAIBaseURL.id, sourcePath: sourcePath)
+                }
+                if let value = jsonString(openAI["model"]) {
+                    snapshot.managedUserDefaults[
+                        terminal.translationOpenAIModel.userDefaultsKey
+                    ] = .string(value)
+                } else if openAI.keys.contains("model") {
+                    logInvalid(terminal.translationOpenAIModel.id, sourcePath: sourcePath)
+                }
+            } else if translation.keys.contains("openAICompatible") {
+                logInvalid("terminal.translation.openAICompatible", sourcePath: sourcePath)
+            }
+        } else if section.keys.contains("translation") {
+            logInvalid("terminal.translation", sourcePath: sourcePath)
+        }
+
         if let rawHibernation = section["agentHibernation"],
            let hibernation = rawHibernation as? [String: Any] {
             if let value = jsonBool(hibernation["enabled"]) {
