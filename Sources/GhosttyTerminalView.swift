@@ -4215,6 +4215,7 @@ class GhosttyNSView: NSView, NSUserInterfaceValidations {
     var terminalTranslationRegionStart: NSPoint?
     var terminalTranslationRegionOverlay: NSView?
     var terminalTranslationRegionCursorPushed = false
+    var isClosingTerminalTranslationPopoverProgrammatically = false
     var firstResponderFocusTransactionId: UUID?
     var onFocus: (() -> Void)?
     var onTriggerFlash: (() -> Void)?
@@ -5401,6 +5402,8 @@ class GhosttyNSView: NSView, NSUserInterfaceValidations {
             // the owning surface is still available; deinit only performs
             // nonisolated observer/ledger cleanup.
             releaseAllGhosttyMouseButtonsSynchronously(reason: "viewWillMoveToWindow.nil")
+            endTerminalTranslationRegionSelection()
+            dismissTerminalTranslationHover()
         }
         super.viewWillMove(toWindow: newWindow)
     }

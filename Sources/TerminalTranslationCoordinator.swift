@@ -28,6 +28,7 @@ final class TerminalTranslationCoordinator {
     private let systemTranslator: SystemTranslator
     private let delay: Delay
     private let onPresent: @MainActor (TerminalTranslationCoordinator, CGRect) -> Void
+    private let onDismiss: @MainActor () -> Void
     private let requestPolicy = TerminalTranslationRequestPolicy()
     private var requestTask: Task<Void, Never>?
     private var cancelSystemTranslation: SystemCancellation?
@@ -44,6 +45,7 @@ final class TerminalTranslationCoordinator {
         runtime: any TerminalTranslationRequestRouting,
         systemTranslator: @escaping SystemTranslator,
         onPresent: @escaping @MainActor (TerminalTranslationCoordinator, CGRect) -> Void,
+        onDismiss: @escaping @MainActor () -> Void = {},
         delay: @escaping Delay = { milliseconds in
             try await Task.sleep(for: .milliseconds(milliseconds))
         }
@@ -51,6 +53,7 @@ final class TerminalTranslationCoordinator {
         self.runtime = runtime
         self.systemTranslator = systemTranslator
         self.onPresent = onPresent
+        self.onDismiss = onDismiss
         self.delay = delay
     }
 
@@ -148,6 +151,7 @@ final class TerminalTranslationCoordinator {
         sourceText = ""
         translatedText = ""
         errorMessage = nil
+        onDismiss()
     }
 
     private func start(
@@ -156,6 +160,9 @@ final class TerminalTranslationCoordinator {
         anchorRect: CGRect,
         delayMilliseconds: Int
     ) {
+        if isPresented {
+            onDismiss()
+        }
         requestSerial &+= 1
         let serial = requestSerial
         requestTask?.cancel()

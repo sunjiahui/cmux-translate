@@ -179,10 +179,19 @@ extension GhosttyNSView {
                     for: coordinator,
                     anchorRect: anchorRect
                 )
+            },
+            onDismiss: { [weak self] in
+                self?.closeTerminalTranslationPopoverProgrammatically()
             }
         )
         terminalTranslationCoordinator = coordinator
         return coordinator
+    }
+
+    private func closeTerminalTranslationPopoverProgrammatically() {
+        guard let popover = terminalTranslationPopover else { return }
+        isClosingTerminalTranslationPopoverProgrammatically = true
+        popover.close()
     }
 
     private func showTerminalTranslationPopover(
@@ -202,12 +211,7 @@ extension GhosttyNSView {
             return
         }
         popover.contentViewController = NSHostingController(rootView:
-            TerminalTranslationPopoverView(
-                coordinator: coordinator,
-                onClose: { [weak self] in
-                    self?.terminalTranslationPopover?.close()
-                }
-            )
+            TerminalTranslationPopoverView(coordinator: coordinator)
         )
         popover.show(
             relativeTo: anchorRect,
@@ -354,7 +358,7 @@ extension GhosttyNSView {
         terminalTranslationRegionOverlay?.frame = rect
     }
 
-    private func endTerminalTranslationRegionSelection() {
+    func endTerminalTranslationRegionSelection() {
         terminalTranslationRegionStart = nil
         terminalTranslationRegionOverlay?.removeFromSuperview()
         terminalTranslationRegionOverlay = nil
@@ -472,6 +476,10 @@ extension GhosttyNSView: NSPopoverDelegate {
             return
         }
         terminalTranslationPopover = nil
+        if isClosingTerminalTranslationPopoverProgrammatically {
+            isClosingTerminalTranslationPopoverProgrammatically = false
+            return
+        }
         guard terminalTranslationCoordinator?.isSystemTranslationInFlight != true else {
             return
         }

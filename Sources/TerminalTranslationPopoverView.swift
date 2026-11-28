@@ -5,7 +5,6 @@ import SwiftUI
 @MainActor
 struct TerminalTranslationPopoverView: View {
     @Bindable var coordinator: TerminalTranslationCoordinator
-    let onClose: () -> Void
 
     private var isCompact: Bool {
         coordinator.activeSource == .hover
@@ -205,7 +204,6 @@ struct TerminalTranslationPopoverView: View {
 
     private func close() {
         coordinator.dismiss()
-        onClose()
     }
 
     private func copy(_ text: String) {
