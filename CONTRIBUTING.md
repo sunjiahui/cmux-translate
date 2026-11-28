@@ -52,6 +52,8 @@ CMUX_DEV_BACKEND_MODE=local ./scripts/reload.sh --tag my-feature
   tagged build expects the maintainers' shared backend and stops. See
   [tagged builds](skills/cmux-dev-workflow/references/tagged-builds.md) for cache
   reuse and Release variants.
+- [Building cmux](docs/building.md) collects the build prerequisites, the exact
+  commands, where the tagged app lands, and the common setup failures.
 - `reload.sh` skips emitting the app's Swift module to make rebuilds a little
   faster, except on Xcode 26.2 and 26.3, where that build stops at the module merge
   with `error: type mismatch of function ... but used in a swift module as ...`.
