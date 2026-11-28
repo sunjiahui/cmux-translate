@@ -123,7 +123,11 @@ extension GhosttyNSView {
 
     func dismissTerminalTranslationHover() {
         terminalTranslationCoordinator?.dismiss()
-        terminalTranslationPopover?.close()
+        if let popover = terminalTranslationPopover {
+            popover.animates = false
+            terminalTranslationPopoverPendingProgrammaticClose = popover
+            popover.close()
+        }
         terminalTranslationPopover = nil
         selectionTranslationHostView?.removeFromSuperview()
         selectionTranslationHostView = nil
@@ -190,7 +194,11 @@ extension GhosttyNSView {
 
     private func closeTerminalTranslationPopoverProgrammatically() {
         guard let popover = terminalTranslationPopover else { return }
-        isClosingTerminalTranslationPopoverProgrammatically = true
+        // A transient popover can defer didClose indefinitely while its anchor
+        // view is detaching, so close without animation and remember the exact
+        // popover that this close belongs to.
+        popover.animates = false
+        terminalTranslationPopoverPendingProgrammaticClose = popover
         popover.close()
     }
 
@@ -207,8 +215,15 @@ extension GhosttyNSView {
         }()
         terminalTranslationPopover = popover
         if popover.isShown {
-            popover.positioningRect = anchorRect
-            return
+            if terminalTranslationPopoverPendingProgrammaticClose === popover {
+                // A new request is replacing this popover; do not let the
+                // closing animation swallow the re-present.
+                popover.animates = false
+                popover.close()
+            } else {
+                popover.positioningRect = anchorRect
+                return
+            }
         }
         popover.contentViewController = NSHostingController(rootView:
             TerminalTranslationPopoverView(coordinator: coordinator)
@@ -471,15 +486,21 @@ extension GhosttyNSView {
 
 extension GhosttyNSView: NSPopoverDelegate {
     func popoverDidClose(_ notification: Notification) {
-        guard let closed = notification.object as? NSPopover,
-              closed === terminalTranslationPopover else {
+        guard let closed = notification.object as? NSPopover else { return }
+        // An orphaned close (we already nil'd or replaced the property) must
+        // still consume its own pending marker so the flag cannot leak.
+        if let pending = terminalTranslationPopoverPendingProgrammaticClose,
+           pending === closed {
+            terminalTranslationPopoverPendingProgrammaticClose = nil
+            if terminalTranslationPopover === closed {
+                terminalTranslationPopover = nil
+            }
+            return
+        }
+        guard closed === terminalTranslationPopover else {
             return
         }
         terminalTranslationPopover = nil
-        if isClosingTerminalTranslationPopoverProgrammatically {
-            isClosingTerminalTranslationPopoverProgrammatically = false
-            return
-        }
         guard terminalTranslationCoordinator?.isSystemTranslationInFlight != true else {
             return
         }

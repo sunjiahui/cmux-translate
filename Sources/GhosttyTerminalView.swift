@@ -4215,7 +4215,7 @@ class GhosttyNSView: NSView, NSUserInterfaceValidations {
     var terminalTranslationRegionStart: NSPoint?
     var terminalTranslationRegionOverlay: NSView?
     var terminalTranslationRegionCursorPushed = false
-    var isClosingTerminalTranslationPopoverProgrammatically = false
+    var terminalTranslationPopoverPendingProgrammaticClose: NSPopover?
     var firstResponderFocusTransactionId: UUID?
     var onFocus: (() -> Void)?
     var onTriggerFlash: (() -> Void)?
